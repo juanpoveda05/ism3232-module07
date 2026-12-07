@@ -79,3 +79,26 @@ def test_approving_a_missing_request_changes_nothing(tmp_path):
     db_file = make_db(tmp_path)
     assert database.approve_request(db_file, 99) == "There is no request 99."
     assert database.reject_request(db_file, 99) == "There is no request 99."
+
+
+def test_status_report_counts_tickets(tmp_path):
+    db_file = make_db(tmp_path)
+    report = database.status_report(db_file)
+    assert report == [
+        {"status": "closed", "tickets": 1},
+        {"status": "in progress", "tickets": 2},
+        {"status": "open", "tickets": 3},
+    ]
+
+
+def test_set_ticket_status(tmp_path):
+    db_file = make_db(tmp_path)
+    database.set_ticket_status(db_file, "T600", "closed")
+    assert database.find_ticket(db_file, "T600")["status"] == "closed"
+
+
+def test_set_ticket_status_leaves_other_tickets_alone(tmp_path):
+    db_file = make_db(tmp_path)
+    database.set_ticket_status(db_file, "T600", "closed")
+    assert database.find_ticket(db_file, "T601")["status"] == "in progress"
+    assert database.find_ticket(db_file, "T602")["status"] == "open"

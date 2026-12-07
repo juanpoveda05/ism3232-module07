@@ -114,3 +114,24 @@ def reject_request(db_file, number):
 def all_tickets(db_file):
     """Return every ticket, in ticket ID order."""
     return query_all(db_file, "SELECT * FROM tickets ORDER BY ticket_id")
+
+
+def status_report(db_file):
+    """Return how many tickets have each status."""
+    sql = "SELECT status, COUNT(*) AS tickets FROM tickets GROUP BY status ORDER BY status"
+    return query_all(db_file, sql)
+
+
+def set_ticket_status(db_file, ticket_id, status):
+    """Set one ticket's status."""
+    change(
+        db_file,
+        "UPDATE tickets SET status = ? WHERE ticket_id = ?",
+        (status, ticket_id),
+    )
+
+
+def ticket_ids(db_file):
+    """Return every ticket ID, in order, for the Staff tab's dropdown."""
+    rows = query_all(db_file, "SELECT ticket_id FROM tickets ORDER BY ticket_id")
+    return [row["ticket_id"] for row in rows]
