@@ -135,3 +135,14 @@ def ticket_ids(db_file):
     """Return every ticket ID, in order, for the Staff tab's dropdown."""
     rows = query_all(db_file, "SELECT ticket_id FROM tickets ORDER BY ticket_id")
     return [row["ticket_id"] for row in rows]
+
+
+def reset_database(db_file):
+    """Delete all three tables, then build them again from schema.sql."""
+    conn = sqlite3.connect(db_file)
+    conn.execute("DROP TABLE IF EXISTS change_requests")
+    conn.execute("DROP TABLE IF EXISTS devices")
+    conn.execute("DROP TABLE IF EXISTS tickets")
+    conn.commit()
+    conn.close()
+    create_tables(db_file)

@@ -4,7 +4,8 @@
 HANDOFF_WORDS = ["password"]
 HANDOFF_REPLY = (
     "I can't help with passwords in this chat. Please contact the help desk "
-    "staff directly so they can verify who you are. Never type your password here."
+    "staff directly so a human agent can verify who you are. "
+    "Never type your password here."
 )
 MAX_TOOL_ROUNDS = 3
 
@@ -25,6 +26,7 @@ class SupportChatbot:
         A message with a handoff word is not recorded, so it never reaches the model.
         """
         if self.needs_human(user_message.lower()):
+            self.history.append({"role": "assistant", "content": HANDOFF_REPLY})
             return HANDOFF_REPLY
         self.history.append({"role": "user", "content": user_message})
         reply = self.model_reply()

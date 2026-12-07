@@ -73,7 +73,7 @@ def test_password_message_never_reaches_the_model(tmp_path):
     bot = make_bot(tmp_path, FakeModel([]))
     reply = bot.respond("My password is abc123, can you reset it?")
     assert "help desk staff" in reply
-    assert bot.history == []
+    assert bot.history == [{"role": "assistant", "content": reply}]
 
 
 def test_safe_reply_when_the_model_has_no_answer(tmp_path):
